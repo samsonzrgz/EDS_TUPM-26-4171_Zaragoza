@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="doc wide">
+  <h1>Research dashboard</h1>
+  <p class="lead">{{ cfg.title }}</p>
+  <form method="post" action="{{ url_for('run_analysis_route') }}" class="runbar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">{{ "Refresh results" if r else "Run analysis" }}</button>
+    <span>Re-runs the full pipeline on <code>{{ cfg.data_path }}</code>.</span>
+  </form>
+  {% if not r %}
+    <p class="empty">No results yet. Select <b>Run analysis</b> to generate statistics, graphs and animations.</p>
+  {% else %}
+  <div class="cards">
+    <div><b>{{ r.n }}</b><span>valid observations</span></div>
+    <div><b>{{ cfg.topic_id }}</b><span>topic ID</span></div>
+    <div><b>{{ r.timing.seconds.total }} s</b><span>last run</span></div>
+    <div><b>{{ r.groups.labels | join(" vs ") }}</b><span>comparison groups ({{ cfg.group_col }})</span></div>
+  </div>
+  <p class="meta">Source: {{ r.meta.source }} | License: {{ r.meta.license }} | Subset: {{ r.meta.subset }}</p>
+
+  <h2>Cleaning summary</h2>
+  <table class="tbl"><tr><th>Stage</th><th>Rows</th></tr>
+    <tr><td>Raw rows read</td><td>{{ r.cleaning.raw_rows }}</td></tr>
+    {% for s in r.cleaning.filter_steps[1:] %}<tr><td>After filter: {{ s.condition }}</td><td>{{ s.rows }}</td></tr>{% endfor %}
+    <tr><td>Duplicates removed</td><td>{{ r.cleaning.duplicates_removed }}</td></tr>
+    <tr><td>Rows removed for missing values</td><td>{{ r.cleaning.missing_rows_removed }}</td></tr>
+    <tr><td>Invalid values excluded</td><td>{{ r.cleaning.invalid_rows_excluded }}</td></tr>
+    <tr><td><b>Final rows analysed</b></td><td><b>{{ r.cleaning.final_rows }}</b></td></tr></table>
+
+  <h2>Descriptive statistics</h2>
+  <table class="tbl"><tr><th>Variable (unit)</th><th>n</th><th>Mean</th><th>Median</th><th>Std</th><th>Variance</th><th>Skew</th><th>IQR</th><th>Outliers</th></tr>
+  {% for k, d in r.descriptive.items() %}<tr><td>{{ k }} ({{ r.meta.units[k] }})</td><td>{{ d.count }}</td>
+    <td>{{ "%.3f"|format(d.mean) }}</td><td>{{ "%.3f"|format(d.median) }}</td><td>{{ "%.3f"|format(d.std) }}</td>
+    <td>{{ "%.3f"|format(d.variance) }}</td><td>{{ "%.2f"|format(d.skewness) if d.skewness is not none else "n/a" }}</td>
+    <td>{{ "%.3f"|format(d.iqr) }}</td><td>{{ r.outliers[k].flagged }}</td></tr>{% endfor %}</table>
+  <p class="finding">{{ r.interpretations.descriptive }}</p>
+  <p class="finding">{{ r.interpretations.outliers }}</p>
+
+  <h2>Correlation with {{ cfg.metal_label }}</h2>
+  <table class="tbl"><tr><th>Indicator</th><th>n</th><th>Pearson r</th><th>Spearman rho</th></tr>
+  {% for c in r.correlation %}<tr><td>{{ c.x }}</td><td>{{ c.n }}</td>
+    <td>{{ "%.3f"|format(c.pearson) if c.pearson is not none else "undefined" }}</td>
+    <td>{{ "%.3f"|format(c.spearman) if c.spearman is not none else "undefined" }}</td></tr>{% endfor %}</table>
+  <p class="finding">{{ r.interpretations.correlation }}</p>
+
+  <h2>Group comparison</h2>
+  <p class="finding">{{ r.interpretations.groups }}</p>
+
+  <h2>Static graphs</h2>
+  <div class="figs">
+  {% for f in r.figures %}<figure>
+    <img src="{{ url_for('outputs_file', filename='static/' ~ f.file) }}" alt="{{ f.title }}">
+    <figcaption><b>{{ f.title }}.</b> {{ f.question }}</figcaption></figure>{% endfor %}
+  </div>
+
+  <h2>Data animations</h2>
+  {% for a in r.animations %}<figure class="anim">
+    <iframe src="{{ url_for('outputs_file', filename='animations/' ~ a.file) }}" title="{{ a.title }}" loading="lazy"></iframe>
+    <figcaption><b>{{ a.title }}.</b> Use Play and Pause under the plot. {{ a.frame }} {{ a.axes }}</figcaption></figure>{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

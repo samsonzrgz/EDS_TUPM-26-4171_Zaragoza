@@ -1,0 +1,7 @@
+{% macro field(f, type=None) %}
+<div class="field">
+  {{ f.label }}
+  {{ f(class_="input" ~ (" invalid" if f.errors else ""), autocomplete="off") }}
+  {% for e in f.errors %}<p class="err">{{ e }}</p>{% endfor %}
+</div>
+{% endmacro %}

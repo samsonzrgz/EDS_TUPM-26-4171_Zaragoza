@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Signed out{% endblock %}{% block body_class %}auth{% endblock %}
+{% block scene %}{% with mode="signout" %}{% include '_scene.html' %}{% endwith %}{% endblock %}
+{% block content %}
+<section class="card center">
+  <div class="tick" aria-hidden="true"></div>
+  <h1>You're signed out</h1>
+  <p class="sub">Your session has ended. Protected pages need a new sign-in.</p>
+  <a class="btn wide" href="{{ url_for('login') }}">Sign in again</a>
+</section>
+{% endblock %}

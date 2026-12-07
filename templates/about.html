@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Methodology{% endblock %}
+{% block content %}
+<section class="doc">
+  <h1>Methodology</h1>
+  <h2>Dataset</h2>
+  <p>Source: {{ cfg.dataset_source }}. License: {{ cfg.dataset_license }}. Unique filter: {{ cfg.filter_description }}.
+     Metal: {{ cfg.metal_label }} ({{ cfg.metal_unit }}). Indicators:
+     {% for k, u in cfg.indicators.items() %}{{ k }} ({{ u }}){{ ", " if not loop.last }}{% endfor %}.
+     Comparison groups come from the column <b>{{ cfg.group_col }}</b>.</p>
+  <h2>Pipeline</h2>
+  <ol>
+    <li><b>Load</b> the CSV and verify required columns.</li>
+    <li><b>Standardize</b> numeric/date fields; conversion failures are counted.</li>
+    <li><b>Filter</b> with the approved filter; row counts are recorded after each condition.</li>
+    <li><b>Clean</b>: remove exact duplicates, drop rows with missing analysed fields, exclude physically invalid values
+        (pH outside 0-14, negative concentrations). Outliers are flagged with the IQR rule, not removed.</li>
+    <li><b>Analyze</b> with NumPy: count, mean, median, standard deviation and variance (sample, ddof = {{ 1 }}),
+        skewness (Fisher-Pearson g1), IQR, Pearson and Spearman correlation, group comparison with Cohen's d.</li>
+    <li><b>Visualize</b>: four static graphs and two Matplotlib animations from the same cleaned data.</li>
+    <li><b>Present/Export</b>: protected Flask views; files saved in <code>outputs/</code>.</li>
+  </ol>
+  <h2>Limitations</h2>
+  <p>Correlation is not causation. Results describe the filtered sample only. Statistical outliers are not
+     automatically contamination events or sensor faults. No predictive model is trained.</p>
+  <h2>Relationship to the paper</h2>
+  <p>The IEEE paper reports the same subset, definitions, and numbers shown on the dashboard.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Dataset{% endblock %}
+{% block content %}
+<section class="doc wide">
+  <h1>Dataset and cleaning</h1>
+  {% if not r %}<p class="empty">Run the analysis from the dashboard first.</p>{% else %}
+  <p><b>Approved filter:</b> {{ r.meta.subset }}</p>
+  <h2>Filter steps</h2>
+  <table class="tbl"><tr><th>Condition</th><th>Rows</th></tr>
+  {% for s in r.cleaning.filter_steps %}<tr><td>{{ s.condition }}</td><td>{{ s.rows }}</td></tr>{% endfor %}</table>
+  <h2>Conversion failures</h2>
+  <table class="tbl"><tr><th>Column</th><th>Values that could not be converted</th></tr>
+  {% for k, v in r.cleaning.conversion_failures.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+  <h2>Comparison groups ({{ cfg.group_col }})</h2>
+  <table class="tbl"><tr><th>Group</th><th>n</th><th>Mean {{ cfg.metal }}</th><th>Median</th><th>Std</th></tr>
+  {% for g in r.groups.labels %}{% set d = r.groups.stats[g][cfg.metal] %}
+  <tr><td>{{ g }}</td><td>{{ d.count }}</td><td>{{ "%.3f"|format(d.mean) }}</td><td>{{ "%.3f"|format(d.median) }}</td><td>{{ "%.3f"|format(d.std) }}</td></tr>{% endfor %}</table>
+  <h2>Cleaned-data preview (first 15 rows)</h2>
+  <div class="scroll">{{ preview|safe }}</div>
+  <p><a class="btn ghost" href="{{ url_for('outputs_file', filename='tables/results.json') }}">Download results (JSON)</a>
+     <a class="btn ghost" href="{{ url_for('outputs_file', filename='tables/descriptive_stats.csv') }}">Download statistics (CSV)</a></p>
+  {% endif %}
+</section>
+{% endblock %}

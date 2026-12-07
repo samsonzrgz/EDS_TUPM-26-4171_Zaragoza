@@ -1,0 +1,37 @@
+{
+  "raw_rows": 243,
+  "conversion_failures": {
+    "As": 0,
+    "pH": 0,
+    "EC": 0,
+    "Temp": 0,
+    "Date/Time": 0
+  },
+  "filter_steps": [
+    {
+      "condition": "start (after standardize)",
+      "rows": 243
+    },
+    {
+      "condition": "Sect == D/S",
+      "rows": 58
+    }
+  ],
+  "rows_before_cleaning": 58,
+  "duplicates_removed": 0,
+  "missing_rows_removed": 3,
+  "invalid_rows_excluded": 0,
+  "invalid_rules": {
+    "valid_ranges": {
+      "pH": [
+        0,
+        14
+      ]
+    },
+    "nonnegative": [
+      "As",
+      "EC"
+    ]
+  },
+  "final_rows": 55
+}

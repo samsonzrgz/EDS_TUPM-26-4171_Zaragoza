@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <h1>{{ cfg.title }}</h1>
+  <p class="lead">Topic {{ cfg.topic_id }} | {{ cfg.student }}</p>
+  <p>Heavy metals in water are costly and slow to measure. This application studies whether cheap, routinely measured
+     indicators (pH, conductivity, TDS) move together with measured {{ cfg.metal_label }} concentrations, using a
+     reproducible Python pipeline. It reports associations only, not causes or predictions.</p>
+  <p><a class="btn" href="{{ url_for('dashboard') }}">Open research dashboard</a>
+     <a class="btn ghost" href="{{ url_for('about') }}">How it works</a></p>
+</section>
+{% endblock %}

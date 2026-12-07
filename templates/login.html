@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from '_macros.html' import field %}
+{% block title %}Sign in{% endblock %}{% block body_class %}auth{% endblock %}
+{% block scene %}{% with mode="signin" %}{% include '_scene.html' %}{% endwith %}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Sign in</h1><p class="sub">Open the {{ cfg.topic_id }} research dashboard.</p>
+  <form method="post" novalidate>{{ form.hidden_tag() }}
+    {{ field(form.email) }}{{ field(form.password) }}
+    {{ form.submit(class_="btn wide") }}
+  </form>
+  <p class="alt">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}
